@@ -103,7 +103,7 @@ fun SettingsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                             color = Ink,
                         )
                         Text(
-                            "আয়াতের নিচে পূর্ণ অনুবাদ (ড. আবু বকর যাকারিয়া)",
+                            "আয়াতের নিচে পূর্ণ অনুবাদ দেখাবে",
                             fontFamily = HindSiliguri,
                             fontSize = 13.sp,
                             color = Muted,

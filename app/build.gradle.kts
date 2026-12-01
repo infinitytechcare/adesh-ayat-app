@@ -12,8 +12,8 @@ android {
         applicationId = "com.adeshayat.app"
         minSdk = 26
         targetSdk = 35
-        versionCode = 7
-        versionName = "1.6"
+        versionCode = 8
+        versionName = "1.6.1"
     }
 
     // স্থায়ী চাবি: CI-তে GitHub Secret থেকে আসে। সব ভার্সন একই চাবিতে সই হলে

@@ -102,7 +102,6 @@ class ScreenshotTest {
         show()
         rule.onNodeWithContentDescription("সেটিংস").performClick()
         rule.waitForIdle()
-        rule.mainClock.autoAdvance = false
         rule.onNodeWithText("চাপ দিয়ে অন্য ক্বারী", substring = true).performClick()
         shot("a08_reciter_dialog", idle = false)
     }

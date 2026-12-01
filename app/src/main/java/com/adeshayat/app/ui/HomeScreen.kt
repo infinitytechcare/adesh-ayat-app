@@ -702,17 +702,20 @@ private fun VerseCard(index: Int, verse: Verse, vm: PlayerViewModel) {
                     maxLines = 1,
                     overflow = TextOverflow.Ellipsis,
                 )
-                Text(
-                    text = if (verse.continuation.isEmpty()) "আয়াত ${verse.surah.bn()}:${verse.ayah.bn()}"
-                    else "আয়াত ${verse.surah.bn()}:${verse.ayah.bn()}–${verse.lastAyah.bn()}",
-                    fontFamily = HindSiliguri,
-                    fontSize = 12.sp,
-                    color = Muted,
-                )
-            }
-            Spacer(Modifier.width(6.dp))
-            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
-                StatusIndicator(isCurrent, verse, vm)
+                // ডাউনলোড/বাজছে অবস্থা আয়াত নম্বরের পাশে, যাতে সূরার নাম ছোট ফোনেও পুরো দেখা যায়
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    Text(
+                        text = if (verse.continuation.isEmpty()) "আয়াত ${verse.surah.bn()}:${verse.ayah.bn()}"
+                        else "আয়াত ${verse.surah.bn()}:${verse.ayah.bn()}–${verse.lastAyah.bn()}",
+                        fontFamily = HindSiliguri,
+                        fontSize = 12.sp,
+                        color = Muted,
+                    )
+                    Spacer(Modifier.width(6.dp))
+                    Box(Modifier.size(18.dp), contentAlignment = Alignment.Center) {
+                        StatusIndicator(isCurrent, verse, vm)
+                    }
+                }
             }
             CopyMenu(verse)
             Spacer(Modifier.width(4.dp))
@@ -843,20 +846,20 @@ private fun StatusIndicator(isCurrent: Boolean, verse: Verse, vm: PlayerViewMode
         isCurrent && vm.isLoading -> CircularProgressIndicator(
             color = Gold,
             strokeWidth = 2.dp,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(16.dp),
         )
         isCurrent && vm.isPlaying -> EqualizerBars()
         vm.isOffline(verse) -> Icon(
             Icons.Rounded.DownloadDone,
             contentDescription = "ডাউনলোড করা আছে",
             tint = Emerald600,
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(16.dp),
         )
         else -> Icon(
             Icons.Rounded.CloudDownload,
             contentDescription = "অনলাইন",
             tint = Muted.copy(alpha = 0.5f),
-            modifier = Modifier.size(20.dp),
+            modifier = Modifier.size(16.dp),
         )
     }
 }
