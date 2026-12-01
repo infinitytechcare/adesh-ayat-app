@@ -103,7 +103,7 @@ fun SettingsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                             color = Ink,
                         )
                         Text(
-                            "আয়াতের নিচে পূর্ণ বাংলা অনুবাদ (ড. আবু বকর মুহাম্মাদ যাকারিয়া)",
+                            "আয়াতের নিচে পূর্ণ অনুবাদ (ড. আবু বকর যাকারিয়া)",
                             fontFamily = HindSiliguri,
                             fontSize = 13.sp,
                             color = Muted,
@@ -152,7 +152,8 @@ fun SettingsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                     Spacer(Modifier.width(12.dp))
                     Column(Modifier.weight(1f)) {
                         Text(vm.reciter.label, fontFamily = HindSiliguri, fontWeight = FontWeight.Bold, fontSize = 15.sp, color = Emerald800)
-                        Text("চাপ দিয়ে অন্য ক্বারী বেছে নিন · ${vm.reciter.info}", fontFamily = HindSiliguri, fontSize = 12.sp, color = Muted)
+                        Text(vm.reciter.info, fontFamily = HindSiliguri, fontSize = 12.sp, color = Muted, maxLines = 1)
+                        Text("চাপ দিয়ে অন্য ক্বারী বেছে নিন", fontFamily = HindSiliguri, fontSize = 12.sp, color = Emerald700, fontWeight = FontWeight.SemiBold, maxLines = 1)
                     }
                     Icon(Icons.Rounded.ChevronRight, contentDescription = null, tint = Emerald700)
                 }
@@ -166,7 +167,7 @@ fun SettingsSheet(vm: PlayerViewModel, onDismiss: () -> Unit) {
                         title = src.label,
                         subtitle = when (src) {
                             AudioSource.URDU -> "everyayah.com · প্রতিটি আয়াতের উর্দু অনুবাদ"
-                            else -> "প্রতিটি আয়াতের পূর্ণ বাংলা অনুবাদ (ড. আবু বকর মুহাম্মাদ যাকারিয়া)"
+                            else -> "পূর্ণ বাংলা অনুবাদ (ড. আবু বকর যাকারিয়া)"
                         },
                         selected = vm.translationAudio == src,
                         onClick = { vm.updateTranslationAudio(src) },

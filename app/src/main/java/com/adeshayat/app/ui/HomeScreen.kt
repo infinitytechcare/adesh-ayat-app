@@ -18,6 +18,9 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.ui.platform.testTag
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -151,7 +154,7 @@ fun HomeScreen(vm: PlayerViewModel) {
     ) { padding ->
         LazyColumn(
             state = listState,
-            modifier = Modifier.fillMaxSize(),
+            modifier = Modifier.fillMaxSize().testTag("verseList"),
             contentPadding = PaddingValues(bottom = padding.calculateBottomPadding() + 16.dp),
         ) {
             item(key = "header") { Header(vm, onSettings = { showSettings = true }) }
@@ -174,6 +177,7 @@ fun HomeScreen(vm: PlayerViewModel) {
 
 // ---------------------------------------------------------------- Header
 
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(vm: PlayerViewModel, onSettings: () -> Unit) {
     Box(
@@ -210,9 +214,17 @@ private fun Header(vm: PlayerViewModel, onSettings: () -> Unit) {
                 fontFamily = HindSiliguri,
                 fontSize = 14.sp,
                 color = GoldLight.copy(alpha = 0.9f),
+                textAlign = TextAlign.Center,
+                maxLines = 1,
+                overflow = TextOverflow.Ellipsis,
             )
             Spacer(Modifier.height(16.dp))
-            Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+            // জায়গা না হলে পিল ভেঙে দুই লাইন না হয়ে পুরো পিলটাই পরের সারিতে যায়
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(8.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(8.dp),
+            ) {
                 StatPill("${vm.data.verses.size.bn()} আয়াত")
                 StatPill("${(vm.data.categories.size + vm.data.themes.size).bn()} বিষয়")
                 StatPill(
@@ -222,9 +234,10 @@ private fun Header(vm: PlayerViewModel, onSettings: () -> Unit) {
                 )
             }
             Spacer(Modifier.height(16.dp))
-            Row(
-                horizontalArrangement = Arrangement.spacedBy(10.dp),
-                verticalAlignment = Alignment.CenterVertically,
+            FlowRow(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.spacedBy(10.dp, Alignment.CenterHorizontally),
+                verticalArrangement = Arrangement.spacedBy(10.dp),
             ) {
                 PillButton(
                     text = "সব প্লে করুন",
@@ -295,6 +308,8 @@ private fun StatPill(text: String, selected: Boolean = false, onClick: (() -> Un
             fontSize = 13.sp,
             fontFamily = HindSiliguri,
             fontWeight = FontWeight.SemiBold,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }
@@ -320,7 +335,7 @@ private fun PillButton(
         horizontalArrangement = Arrangement.spacedBy(6.dp),
     ) {
         icon()
-        Text(text, color = textColor, fontFamily = HindSiliguri, fontWeight = FontWeight.SemiBold, fontSize = 14.sp)
+        Text(text, color = textColor, fontFamily = HindSiliguri, fontWeight = FontWeight.SemiBold, fontSize = 14.sp, maxLines = 1, softWrap = false)
     }
 }
 
@@ -392,7 +407,7 @@ private fun SearchField(vm: PlayerViewModel) {
         textStyle = TextStyle(fontFamily = HindSiliguri, fontSize = 15.sp, color = Emerald900),
         placeholder = {
             Text(
-                "বাংলা বা আরবি শব্দ, যেমন: সত্য, ধৈর্য, ২:১৫৩",
+                "আয়াত খুঁজুন: সত্য, ধৈর্য, ২:১৫৩",
                 fontFamily = HindSiliguri,
                 fontSize = 14.sp,
                 maxLines = 1,
@@ -695,9 +710,12 @@ private fun VerseCard(index: Int, verse: Verse, vm: PlayerViewModel) {
                     color = Muted,
                 )
             }
+            Spacer(Modifier.width(6.dp))
+            Box(Modifier.size(24.dp), contentAlignment = Alignment.Center) {
+                StatusIndicator(isCurrent, verse, vm)
+            }
             CopyMenu(verse)
-            StatusIndicator(isCurrent, verse, vm)
-            Spacer(Modifier.width(10.dp))
+            Spacer(Modifier.width(4.dp))
             val playingThis = isCurrent && vm.isPlaying
             Box(
                 modifier = Modifier
@@ -1007,7 +1025,7 @@ private fun PlayerBar(vm: PlayerViewModel) {
                 .fillMaxWidth()
                 .background(Brush.horizontalGradient(listOf(Emerald900, Emerald700)))
                 .navigationBarsPadding()
-                .padding(start = 20.dp, end = 20.dp, top = 14.dp, bottom = 10.dp)
+                .padding(start = 20.dp, end = 20.dp, top = 12.dp, bottom = 6.dp)
         ) {
             Row(verticalAlignment = Alignment.CenterVertically) {
                 Column(Modifier.weight(1f)) {
@@ -1044,7 +1062,7 @@ private fun PlayerBar(vm: PlayerViewModel) {
                 RepeatToggle(vm.repeatMode) { vm.cycleRepeatMode() }
             }
 
-            Spacer(Modifier.height(12.dp))
+            Spacer(Modifier.height(10.dp))
             if (vm.isLoading) {
                 LinearProgressIndicator(
                     modifier = Modifier.fillMaxWidth().height(4.dp).clip(RoundedCornerShape(2.dp)),
@@ -1072,7 +1090,7 @@ private fun PlayerBar(vm: PlayerViewModel) {
                 verticalAlignment = Alignment.CenterVertically,
             ) {
                 IconButton(onClick = { vm.stop() }, enabled = verse != null) {
-                    Icon(Icons.Rounded.Stop, "বন্ধ", tint = Color.White.copy(alpha = if (verse != null) 0.8f else 0.3f))
+                    Icon(Icons.Rounded.Stop, "বন্ধ", tint = Color.White.copy(alpha = if (verse != null) 0.85f else 0.35f), modifier = Modifier.size(28.dp))
                 }
                 Spacer(Modifier.width(8.dp))
                 IconButton(onClick = { vm.previous() }, enabled = verse != null) {
@@ -1081,7 +1099,7 @@ private fun PlayerBar(vm: PlayerViewModel) {
                 Spacer(Modifier.width(12.dp))
                 Box(
                     modifier = Modifier
-                        .size(64.dp)
+                        .size(56.dp)
                         .shadow(8.dp, CircleShape)
                         .clip(CircleShape)
                         .background(Brush.linearGradient(listOf(GoldLight, Gold)))
@@ -1095,7 +1113,7 @@ private fun PlayerBar(vm: PlayerViewModel) {
                             imageVector = if (vm.isPlaying) Icons.Rounded.Pause else Icons.Rounded.PlayArrow,
                             contentDescription = if (vm.isPlaying) "বিরতি" else "প্লে",
                             tint = Emerald900,
-                            modifier = Modifier.size(38.dp),
+                            modifier = Modifier.size(34.dp),
                         )
                     }
                 }
@@ -1138,6 +1156,8 @@ private fun RepeatToggle(mode: RepeatSetting, onClick: () -> Unit) {
             fontFamily = HindSiliguri,
             fontWeight = FontWeight.Bold,
             fontSize = 13.sp,
+            maxLines = 1,
+            softWrap = false,
         )
     }
 }

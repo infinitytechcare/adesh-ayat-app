@@ -5,7 +5,7 @@ import androidx.activity.ComponentActivity
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.test.hasScrollToIndexAction
+import androidx.compose.ui.test.onNodeWithTag
 import androidx.compose.ui.test.junit4.createAndroidComposeRule
 import androidx.compose.ui.test.onAllNodesWithContentDescription
 import androidx.compose.ui.test.onNodeWithContentDescription
@@ -55,13 +55,13 @@ class ScreenshotTest {
         CompositionLocalProvider(LocalDensity provides Density(d.density, d.fontScale * fontScale), content = content)
     }
 
-    private fun shot(name: String) {
-        rule.waitForIdle()
+    private fun shot(name: String, idle: Boolean = true) {
+        if (idle) rule.waitForIdle() else { rule.mainClock.advanceTimeBy(800) }
         captureScreenRoboImage("build/outputs/roborazzi/$name.png")
     }
 
     private fun scrollTo(index: Int) {
-        rule.onNode(hasScrollToIndexAction()).performScrollToIndex(index)
+        rule.onNodeWithTag("verseList").performScrollToIndex(index)
         rule.waitForIdle()
     }
 
@@ -102,8 +102,9 @@ class ScreenshotTest {
         show()
         rule.onNodeWithContentDescription("সেটিংস").performClick()
         rule.waitForIdle()
+        rule.mainClock.autoAdvance = false
         rule.onNodeWithText("চাপ দিয়ে অন্য ক্বারী", substring = true).performClick()
-        shot("a08_reciter_dialog")
+        shot("a08_reciter_dialog", idle = false)
     }
 
     @Test fun a09_search_results() {
