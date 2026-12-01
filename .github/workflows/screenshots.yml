@@ -1,0 +1,38 @@
+name: UI Screenshots
+
+# ফোন ছাড়াই UI-র ছবি তোলে (Robolectric + Roborazzi) এবং "screenshots" প্রি-রিলিজে রাখে
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    paths:
+      - 'app/src/**'
+      - 'app/build.gradle.kts'
+      - '.github/workflows/screenshots.yml'
+
+permissions:
+  contents: write
+
+jobs:
+  shots:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: '17'
+      - uses: gradle/actions/setup-gradle@v5
+      - name: Render screenshots
+        run: ./gradlew --no-daemon :app:testDebugUnitTest --tests 'com.adeshayat.app.ScreenshotTest'
+      - name: Upload to release
+        if: always()
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd app/build/outputs/roborazzi || exit 0
+          ls -la
+          zip -q -r "$RUNNER_TEMP/screenshots.zip" .
+          gh release view screenshots >/dev/null 2>&1 || \
+            gh release create screenshots --prerelease --title "UI screenshots" --notes "স্বয়ংক্রিয় UI স্ক্রিনশট (টেস্টের জন্য)" --latest=false
+          gh release upload screenshots "$RUNNER_TEMP/screenshots.zip" --clobber
