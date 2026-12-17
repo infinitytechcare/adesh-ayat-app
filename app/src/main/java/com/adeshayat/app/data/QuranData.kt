@@ -18,6 +18,8 @@ data class Ayah(
     val ayah: Int,
     val arabic: String,
     val translation: String,
+    /** ইংরেজি অনুবাদ (Saheeh International) — শুধু সার্চের জন্য */
+    val translationEn: String = "",
 ) {
     val key: String = String.format(Locale.US, "%03d%03d", surah, ayah)
 }
@@ -46,6 +48,8 @@ data class Verse(
     val bnAudioKey: String? = null,
     /** পূর্ণ বাংলা অনুবাদ (ড. আবু বকর মুহাম্মাদ যাকারিয়া) */
     val translation: String = "",
+    /** ইংরেজি অনুবাদ (Saheeh International) — শুধু সার্চের জন্য */
+    val translationEn: String = "",
     /** সম্পর্কিত হাদিসের id (QuranData.hadiths-এ খুঁজুন) */
     val hadithIds: List<String> = emptyList(),
     /** কিওয়ার্ডভিত্তিক বিষয়ের id (যেমন সত্যবাদিতা, ধৈর্য) */
@@ -116,13 +120,14 @@ class QuranData(
                         surahName = surahNames.optString(s.toString(), s.toString()),
                         group = v.optString("group", ""),
                         translation = v.optString("tr", ""),
+                        translationEn = v.optString("en", ""),
                         hadithIds = v.optJSONArray("hd")?.let { arr ->
                             List(arr.length()) { arr.getString(it) }
                         } ?: emptyList(),
                         continuation = v.optJSONArray("nx")?.let { arr ->
                             List(arr.length()) {
                                 val n = arr.getJSONObject(it)
-                                Ayah(s, n.getInt("a"), n.getString("ar"), n.optString("tr", ""))
+                                Ayah(s, n.getInt("a"), n.getString("ar"), n.optString("tr", ""), n.optString("en", ""))
                             }
                         } ?: emptyList(),
                         themeIds = v.optJSONArray("tp")?.let { arr ->

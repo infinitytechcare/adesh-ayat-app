@@ -10,6 +10,8 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.snapshotFlow
+import com.adeshayat.app.audio.MediaSessionHelper
 import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.adeshayat.app.audio.AudioCache
@@ -136,6 +138,43 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
     private var loadJob: Job? = null
     private var tickJob: Job? = null
     private var bulkJob: Job? = null
+
+    // ---------- ফোনের মিডিয়া কন্ট্রোল (কুইক সেটিংস, নোটিফিকেশন, লক স্ক্রিন, হেডফোন) ----------
+    private val media = MediaSessionHelper(app, object : MediaSessionHelper.Controls {
+        override fun play() {
+            when {
+                currentVerse == null -> playAll()
+                !isPlaying && !isLoading -> togglePlay()
+            }
+        }
+        override fun pause() {
+            if (isPlaying) togglePlay()
+        }
+        override fun next() = this@PlayerViewModel.next()
+        override fun previous() = this@PlayerViewModel.previous()
+        override fun stop() = this@PlayerViewModel.stop()
+    })
+
+    init {
+        // অ্যাপের অবস্থা বদলালেই সিস্টেমের প্লেয়ারে একই অবস্থা দেখাই
+        viewModelScope.launch {
+            snapshotFlow {
+                val v = currentVerse
+                MediaSessionHelper.State(
+                    active = v != null,
+                    playing = isPlaying,
+                    loading = isLoading,
+                    title = if (v == null) "" else "সূরা ${v.surahName} · আয়াত ${v.surah.bn()}:${v.ayah.bn()}" +
+                        (if (v.continuation.isEmpty()) "" else "–${v.lastAyah.bn()}"),
+                    subtitle = currentSource?.let { if (it.isArabic) "তেলাওয়াত: ${it.label}" else it.label } ?: reciter.label,
+                    positionMs = 0L,
+                    durationMs = durationMs.toLong(),
+                )
+            }.collect { st ->
+                media.update(st.copy(positionMs = positionMs.toLong()))
+            }
+        }
+    }
 
     // ================================================================ settings
 
@@ -528,6 +567,7 @@ class PlayerViewModel(app: Application) : AndroidViewModel(app) {
 
     override fun onCleared() {
         releasePlayer()
+        media.release()
         super.onCleared()
     }
 

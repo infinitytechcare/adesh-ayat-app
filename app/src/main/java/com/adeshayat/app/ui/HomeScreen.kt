@@ -407,7 +407,7 @@ private fun SearchField(vm: PlayerViewModel) {
         textStyle = TextStyle(fontFamily = HindSiliguri, fontSize = 15.sp, color = Emerald900),
         placeholder = {
             Text(
-                "আয়াত খুঁজুন: সত্য, ধৈর্য, ২:১৫৩",
+                "খুঁজুন: সত্য, patience, ২:১৫৩",
                 fontFamily = HindSiliguri,
                 fontSize = 14.sp,
                 maxLines = 1,

@@ -4,7 +4,7 @@ import com.adeshayat.app.data.QuranData
 import com.adeshayat.app.data.Verse
 
 /**
- * বাংলা ও আরবি কিওয়ার্ডে আয়াত খোঁজে।
+ * বাংলা, ইংরেজি ও আরবি কিওয়ার্ডে আয়াত খোঁজে।
  *
  * বাংলায় খুঁজলে পূর্ণ অনুবাদ, সংক্ষিপ্ত ভাবার্থ, সূরার নাম, বিষয়ের নাম আর আয়াত নম্বরে
  * (যেমন "২:২৫৫" বা "2:255") মেলানো হয়। আরবিতে খুঁজলে হরকত বাদ দিয়ে আরবি পাঠে মেলানো হয়।
@@ -24,7 +24,8 @@ class VerseSearch(data: QuranData) {
                 for (t in v.themeIds) append(' ').append(data.categoryTitle(t))
             }
             bn[v.key] = normalizeBangla(
-                "${v.translation} ${v.meaningBn} ${v.surahName} $titles ${v.surah}:${v.ayah}"
+                "${v.translation} ${v.meaningBn} ${v.surahName} $titles ${v.surah}:${v.ayah} " +
+                    "${v.translationEn} ${v.continuation.joinToString(" ") { it.translation + " " + it.translationEn }}"
             )
             ar[v.key] = normalizeArabic(v.arabic)
         }
@@ -43,7 +44,12 @@ class VerseSearch(data: QuranData) {
             val text = bnIndex[verse.key] ?: return false
             normalizeBangla(q).split(' ').filter { it.isNotEmpty() }.all { token ->
                 // আয়াত নম্বর হলে হুবহু মেলাই, যাতে "২:২৫" লিখলে ২:২৫৫ না আসে
-                if (REF.matches(token)) text.contains(" $token ") else text.contains(token)
+                when {
+                    REF.matches(token) -> text.contains(" $token ")
+                    // ইংরেজি শব্দ শব্দের শুরু থেকে মেলাই, যাতে "sin" লিখলে "using" না আসে
+                    LATIN.matches(token) -> text.contains(" $token")
+                    else -> text.contains(token)
+                }
             }
         }
     }
@@ -52,6 +58,7 @@ class VerseSearch(data: QuranData) {
         private val ARABIC_CHAR = Regex("[؀-ۿ]")
         private val ARABIC_MARKS = Regex("[ؐ-ًؚ-ٰٟۖ-ۭـ]")
         private val REF = Regex("\\d+:\\d+")
+        private val LATIN = Regex("[a-z]+")
         private val SPACES = Regex("\\s+")
         private val PUNCT = Regex("[\"'‘’“”,.;!?()\\[\\]{}।॥:—–-]")
 
